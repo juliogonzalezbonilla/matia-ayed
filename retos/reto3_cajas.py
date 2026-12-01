@@ -16,22 +16,32 @@ from utiles import barras_texto, escribir_csv, guardar_texto, tabla_texto
 
 def construir_indices(materiales):
     """Dos diccionarios: id -> material y código normalizado -> lista de materiales."""
-    # TODO: Dos diccionarios. por_id[id sin espacios] = material.
-    # por_codigo[código normalizado] = LISTA de materiales (para detectar códigos repetidos).
-    return {}, {}
+    por_id, por_codigo = {}, {}
+    for material in materiales:
+        por_id[material["id_material"].strip()] = material
+        codigo = normalizar_codigo(material["codigo_material"])
+        por_codigo.setdefault(codigo, []).append(material)
+    return por_id, por_codigo
 
 
 def resolver(referencia, por_id, por_codigo):
     """Devuelve (material o None, motivo). Prueba primero el id y después el código."""
-    # TODO: 1) ¿Está la referencia (sin espacios) en por_id?  2) Si no, buscad su código normalizado en
-    # por_codigo: 1 candidato -> ese material; varios -> ambigua; ninguno -> no existe.
-    return None, "TODO: resolver sin hacer"
+    id_material = referencia.strip()
+    if id_material in por_id:
+        return por_id[id_material], ""
+
+    candidatos = por_codigo.get(normalizar_codigo(referencia), [])
+    if len(candidatos) == 1:
+        return candidatos[0], ""
+    if len(candidatos) > 1:
+        return None, "ambigua"
+    return None, "no existe"
 
 
 def cantidad_valida(texto):
     """'2' -> True ; '0', '', '-1', 'uno' -> False."""
-    # TODO: Verdadero solo si, sin espacios, son todo cifras y el número es mayor que 0.
-    return False
+    cantidad = texto.strip()
+    return cantidad.isdecimal() and int(cantidad) > 0
 
 
 def pruebas():
@@ -42,7 +52,12 @@ def pruebas():
     assert resolver("QA002R", pi, pc)[0]["id_material"] == "e2"        # por código normalizado
     assert resolver("QZ999R", pi, pc)[0] is None                       # ausente
     assert construir_indices([]) == ({}, {})                            # vacío
-    assert cantidad_valida("2") and not cantidad_valida("0") and not cantidad_valida("") and not cantidad_valida("uno")
+    _, pc = construir_indices(m + [{"id_material": "e3", "codigo_material": "qa001r"}])
+    assert [material["id_material"] for material in pc["QA001R"]] == ["e1", "e3"]
+    assert resolver("QA001R", pi, pc) == (None, "ambigua")
+    assert cantidad_valida("2") and cantidad_valida(" 2 ")
+    assert not cantidad_valida("0") and not cantidad_valida("") and not cantidad_valida("-1")
+    assert not cantidad_valida("uno") and not cantidad_valida("2 0")
 
 
 if __name__ == "__main__":
