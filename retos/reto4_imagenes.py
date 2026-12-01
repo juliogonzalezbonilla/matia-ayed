@@ -26,13 +26,38 @@ def leer_inventario(ruta=RUTA_INVENTARIO):
 
 def analizar_inventario(inventario):
     """Recuento de imágenes y etiquetas por código, parejas y problemas de nombre."""
-    # TODO: Para cada archivo a del inventario:
-    #   - imagen: extensión en EXT_IMAGEN y subcarpeta 'images' -> añadid (carpeta, base) a bases_imagen
-    #   - etiqueta: extensión TXT y subcarpeta 'labels' -> añadid (carpeta, base) a bases_etiqueta
-    #   - el resto, ignoradlo
-    #   - codigo_de_nombre(base): si es '', anotad el problema; si no, sumad 1 en su diccionario
-    # Después, con diferencias de conjuntos: imágenes sin etiqueta y etiquetas sin imagen.
-    return {}, {}, {}, []
+    imagenes, etiquetas, por_carpeta = {}, {}, {}
+    bases_imagen, bases_etiqueta = set(), set()
+    problemas = []
+
+    for archivo in inventario:
+        carpeta = archivo["carpeta"]
+        subcarpeta = archivo["subcarpeta"]
+        base = archivo["base"]
+        extension = archivo["extension"].upper()
+
+        if subcarpeta == "images" and extension in EXT_IMAGEN:
+            bases_imagen.add((carpeta, base))
+            por_carpeta[carpeta] = por_carpeta.get(carpeta, 0) + 1
+            recuento = imagenes
+        elif subcarpeta == "labels" and extension == "TXT":
+            bases_etiqueta.add((carpeta, base))
+            recuento = etiquetas
+        else:
+            continue
+
+        codigo = codigo_de_nombre(base)
+        if codigo == "":
+            problemas.append((carpeta, base, "nombre sin patrón"))
+        else:
+            recuento[codigo] = recuento.get(codigo, 0) + 1
+
+    for carpeta, base in sorted(bases_imagen - bases_etiqueta):
+        problemas.append((carpeta, base, "imagen sin etiqueta .txt"))
+    for carpeta, base in sorted(bases_etiqueta - bases_imagen):
+        problemas.append((carpeta, base, "etiqueta sin imagen"))
+
+    return imagenes, etiquetas, por_carpeta, problemas
 
 
 def pruebas():
@@ -43,8 +68,14 @@ def pruebas():
     img, eti, split, prob = analizar_inventario(inv)
     assert img == {"QA001R": 1} and eti == {"QA001R": 1}                # presente
     assert img.get("QZ999R", 0) == 0                                    # ausente
+    assert split == {"train": 2}
+    assert ("train", "suelta", "nombre sin patrón") in prob
     assert ("train", "suelta", "imagen sin etiqueta .txt") in prob      # imagen sin pareja
     assert analizar_inventario([]) == ({}, {}, {}, [])                  # vacío
+    solo_etiqueta = [{"carpeta": "valid", "subcarpeta": "labels", "base": "h-QA002R_1", "extension": "TXT"}]
+    assert analizar_inventario(solo_etiqueta)[3] == [
+        ("valid", "h-QA002R_1", "etiqueta sin imagen")
+    ]
 
 
 if __name__ == "__main__":

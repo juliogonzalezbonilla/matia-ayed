@@ -17,7 +17,12 @@ if [ -z "$DIRECTORIO" ]; then
     echo "Uso: bash herramienta/listar_archivos.sh DIRECTORIO [SALIDA.csv]"
     exit 1
 fi
+
 # TODO 1: si "$DIRECTORIO" no es una carpeta ([ ! -d … ]), avisa y termina con exit 1
+if [ ! -d "$DIRECTORIO" ]; then
+    echo "Error: $DIRECTORIO no es una carpeta"
+    exit 1
+fi
 mkdir -p "$(dirname "$SALIDA")"
 
 # 2. Cabecera del CSV
@@ -30,11 +35,16 @@ echo "carpeta,subcarpeta,nombre,base,extension" > "$SALIDA"
 find "$DIRECTORIO" -type f | sort | while read -r ruta; do
     nombre=${ruta##*/}
     carpeta_archivo=${ruta%/*}
-    subcarpeta=""      # TODO 2: el nombre de la carpeta donde está el archivo (images, labels…)
+    subcarpeta=${carpeta_archivo##*/}
     relativa=${ruta#"$DIRECTORIO"/}
-    carpeta=""         # TODO 3: la primera carpeta de la ruta relativa (train, valid, test)
-    extension=""       # TODO 4
-    base=""            # TODO 5: el nombre sin la extensión
+    carpeta=${relativa%%/*}
+    if [[ "$nombre" == *.* ]]; then
+        extension=${nombre##*.}
+        base=${nombre%.*}
+    else
+        extension=""
+        base="$nombre"
+    fi
     echo "$carpeta,$subcarpeta,$nombre,$base,$extension" >> "$SALIDA"
 done
 
@@ -43,7 +53,7 @@ total=$(($(wc -l < "$SALIDA") - 1))
 echo "Inventario guardado en $SALIDA ($total archivos)"
 echo
 echo "Archivos por extensión:"
-# TODO 6: tail -n +2 (sin cabecera) | cut -d, -f5 (columna 5) | sort | uniq -c | sort -rn
+tail -n +2 "$SALIDA" | cut -d, -f5 | sort | uniq -c | sort -rn
 echo
 echo "Archivos por carpeta y subcarpeta:"
-# TODO 7: lo mismo con las columnas 1 y 2
+tail -n +2 "$SALIDA" | cut -d, -f1,2 | sort | uniq -c | sort -rn

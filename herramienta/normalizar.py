@@ -34,9 +34,12 @@ def es_codigo_fabricante(codigo):
 
 def codigo_de_nombre(nombre):
     """'0b181205-NB114R_18_JPG.rf.XYZ' -> 'NB114R'. Formato: hash-CODIGO_indice_...  ('' si no encaja)."""
-    # TODO: Reto 4. Mismo código que el martes: split('-', 1) y split('_', 1).
-    # Devolved el código ya normalizado con normalizar_codigo.
-    return ""
+    if "-" not in nombre:
+        return ""
+    resto = nombre.split("-", 1)[1]
+    if "_" not in resto:
+        return ""
+    return normalizar_codigo(resto.split("_", 1)[0])
 
 
 def pruebas_reto2():
