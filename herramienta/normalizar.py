@@ -5,24 +5,31 @@ TILDES = {"Á": "A", "É": "E", "Í": "I", "Ó": "O", "Ú": "U", "Ü": "U"}
 
 def normalizar_codigo(texto):
     """' bn022r ' -> 'BN022R' ; '8393184.0' -> '8393184' ; '' -> ''."""
-    # TODO: Reto 2. strip() quita espacios, upper() pasa a mayúsculas. Si termina en '.0' y lo
-    # demás son cifras (isdigit), quitad el '.0'.
-    return str(texto)
+    codigo = str(texto).strip().upper()
+    if codigo.endswith(".0") and codigo[:-2].isdigit():
+        codigo = codigo[:-2]
+    return codigo
 
 
 def normalizar_texto(texto):
     """' Mosquito  curvo ' -> 'MOSQUITO CURVO': mayúsculas, sin tildes, sin espacios sobrantes."""
-    # TODO: Reto 2. Recorred las letras de texto.strip().upper() y cambiad las que estén en TILDES.
-    # Después, mientras haya '  ' (dos espacios), sustituidlos por uno.
-    return str(texto)
+    normalizado = "".join(TILDES.get(letra, letra) for letra in str(texto).strip().upper())
+    while "  " in normalizado:
+        normalizado = normalizado.replace("  ", " ")
+    return normalizado
 
 
 def es_codigo_fabricante(codigo):
     """True si el código (ya normalizado) tiene la forma habitual: 2 letras, 3 cifras, 1 letra y
     quizá 1 cifra al final. 'BN022R' -> True ; '8393184' -> False ; 'CONMED' -> False."""
-    # TODO: Reto 2. Comprobad la longitud y cada tramo con isalpha() e isdigit().
-    # codigo[0:2] son los dos primeros caracteres, codigo[2:5] los tres siguientes…
-    return False
+    if len(codigo) not in (6, 7):
+        return False
+    return (
+        codigo[0:2].isalpha()
+        and codigo[2:5].isdigit()
+        and codigo[5:6].isalpha()
+        and (len(codigo) == 6 or codigo[6:7].isdigit())
+    )
 
 
 def codigo_de_nombre(nombre):
