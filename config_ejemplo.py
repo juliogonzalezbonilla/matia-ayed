@@ -8,6 +8,10 @@ config_local.py está en .gitignore: vuestras rutas y vuestros datos NO se suben
 Rutas en Windows: usad barras normales /, por ejemplo
     RUTA_EXCEL = "C:/Users/vuestro_usuario/Documents/MatIA/matIA-Data Set.xlsx"
     RUTA_IMAGENES = "C:/Users/vuestro_usuario/Documents/MatIA/matia_yolo_fase1/dataset/dataset_clean"
+
+Rutas en macOS: usad la ruta absoluta de vuestro usuario, por ejemplo
+    RUTA_EXCEL = "/Users/vuestro_usuario/Desktop/MatIA/matIA-Data Set.xlsx"
+    RUTA_IMAGENES = "/Users/vuestro_usuario/Desktop/MatIA/dataset_clean"
 """
 RUTA_EXCEL = "datos_ejemplo/ejemplo_matia.xlsx"
 RUTA_IMAGENES = "datos_ejemplo/dataset_mini"
